@@ -7,6 +7,7 @@ import { observe } from '../observations/frames.mjs';
 import { reviewResult, withdrawResult } from '../observations/results.mjs';
 import { releaseInput, stopInput } from '../policy/inputs.mjs';
 import { auditor, register } from '../policy/roster.mjs';
+import { grantReview, issueReview, revokeReview } from '../review/scope.mjs';
 import { code, ensure, own, shape, time } from '../policy/values.mjs';
 
 const flows = {
@@ -18,6 +19,7 @@ const flows = {
     decide, 'stop-plan': stopPlan, start: startRun, cancel: cancelRun, observe, 'observation-file': observationFile, cleanup, close: closeRun,
     'restrict-host': restrictHost, 'clear-host': clearHost, 'resolve-case': resolveCase,
     'stop-input': stopInput, 'release-input': releaseInput, 'withdraw-result': withdrawResult,
+    'review-grant': grantReview, 'review-revoke': revokeReview, 'review-issue': issueReview,
   }).map(([kind, handler]) => [kind, (s, c, raw) => handler(s, c.actor, raw, c.now)])),
 };
 
@@ -30,7 +32,8 @@ export function transition(state, { actor, request, at, input }) {
     ensure(input.kind === 'init', 'initialize', '先经全站审计员登记名册');
     const roster = register(input.roster);
     const initial = { roster, now, plans: {}, runs: {}, cases: {}, frozenHosts: {},
-      clearanceReports: {}, inputStops: {}, restorations: {}, results: {} };
+      clearanceReports: {}, inputStops: {}, restorations: {}, results: {},
+      reviewGrants: {}, reviewIssues: {} };
     auditor(initial, actor);
     return { state: initial, result: { status: 'initialized', site: roster.site } };
   }

@@ -16,7 +16,10 @@ workspace DB rebuild ACTOR
 workspace DB log ACTOR AFTER LIMIT
 workspace DB verify-state ACTOR
 workspace DB archive ACTOR POSITION
-workspace DB restore ACTOR ARCHIVE.json CHECKPOINT.json`;
+workspace DB restore ACTOR ARCHIVE.json CHECKPOINT.json
+
+外地复核材料发放见独立命令：node cli/review.mjs --help
+（review-grant / review-revoke 仍经本命令 submit 办理）`;
 
 function arity(args, length) {
   ensure(args.length === length, 'arguments', '命令参数数量不正确');

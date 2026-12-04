@@ -188,6 +188,20 @@ export class Ledger {
     }, true);
   }
 
+  // 返回带 digest 的完整事件值（digest 由 rowValue 校验），供复核材料锚点使用。
+  event(position) {
+    number(position, 1, Number.MAX_SAFE_INTEGER, '事件位置');
+    const row = this.db.prepare('SELECT * FROM events WHERE position=?').get(position);
+    ensure(row, 'history_missing', '该位置尚未登记');
+    return { ...rowValue(row), digest: row.digest };
+  }
+
+  // 按位置返回全部已校验事件，供复核覆盖树与来源定位。
+  events() {
+    return this.db.prepare('SELECT * FROM events ORDER BY position').all()
+      .map((row) => ({ ...rowValue(row), digest: row.digest }));
+  }
+
   page(actor, after, limit) {
     number(after, 0, Number.MAX_SAFE_INTEGER, '游标');
     number(limit, 1, 150, '页长');
